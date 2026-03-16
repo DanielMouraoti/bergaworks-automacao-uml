@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Funcionária RH (voz autorizada)" as RH
+actor "Gerente/Diretora (voz autorizada)" as GER
+actor "Funcionário (geral)" as FUNC
+actor "Sistema de Câmeras" as CAM
+actor "Serviço de Mensagens\n(WhatsApp/Telegram)" as MSG
+
+rectangle "Sistema de Automação" {
+  usecase "Abrir porta por comando de voz\n(acesso restrito)" as UC1
+  usecase "Gerenciar permissões\n(perfis por sala)" as UC2
+  usecase "Ligar/desligar luzes por voz" as UC3
+  usecase "Ligar/desligar ar-condicionado por voz" as UC4
+  usecase "Detectar presença por câmera" as UC5
+  usecase "Automatizar economia de energia\n(com base em presença)" as UC6
+  usecase "Detectar pessoa não reconhecida" as UC7
+  usecase "Enviar alerta para responsável" as UC8
+}
+
+' Atores primários
+RH -- UC1
+GER -- UC1
+RH -- UC2
+GER -- UC2
+
+FUNC -- UC3
+FUNC -- UC4
+
+' Atores secundários (sistemas externos)
+UC5 -- CAM
+UC8 -- MSG
+
+' Relacionamentos entre casos de uso (UML)
+UC6 ..> UC5 : <<include>>
+UC7 ..> UC5 : <<include>>
+UC8 ..> UC7 : <<extend>>
+
+note right of UC1
+RNF04: robustez a ruído/voz
+RNF05: evitar falso positivo
+end note
+
+note bottom of UC8
+RNF02: internet apenas para alertas
+end note
+
+note left of "Sistema de Automação"
+RNF01: segurança/privacidade
+RNF02: operação local (on-premises)
+RNF03: disponibilidade (08:30–18:00)
+RNF06: manutenibilidade (suporte sob demanda)
+end note
+
+@enduml

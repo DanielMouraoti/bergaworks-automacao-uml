@@ -1,0 +1,13 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# PlantUML / exports
+*.png
+*.svg
+*.pdf
+
+# Temporary
+tmp/
+temp/
+out/

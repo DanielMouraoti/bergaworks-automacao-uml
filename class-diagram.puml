@@ -1,0 +1,188 @@
+@startuml
+skinparam classAttributeIconSize 0
+title Sistema de Automação — Diagrama de Classes
+
+class Usuario {
+  +id: UUID
+  +nome: String
+  +tipo: TipoUsuario
+  +ativo: boolean
+}
+
+enum TipoUsuario {
+  DIRETORA
+  RH
+  FUNCIONARIO
+}
+
+class PerfilAcesso {
+  +id: UUID
+  +nome: String
+}
+
+class Permissao {
+  +id: UUID
+  +acao: String
+}
+
+class Sala {
+  +id: UUID
+  +nome: String
+}
+
+class Porta {
+  +id: UUID
+  +identificador: String
+  +status: StatusPorta
+  +abrir()
+  +fechar()
+}
+
+enum StatusPorta {
+  ABERTA
+  FECHADA
+}
+
+class TentativaAcesso {
+  +id: UUID
+  +dataHora: DateTime
+  +sucesso: boolean
+  +motivoFalha: String
+}
+
+class Dispositivo {
+  +id: UUID
+  +nome: String
+  +ligado: boolean
+  +ligar()
+  +desligar()
+}
+
+class Luz extends Dispositivo
+
+class ArCondicionado extends Dispositivo {
+  +btus: int
+  +temperaturaAlvo: float
+  +definirTemperatura(alvo: float)
+}
+
+class ComandoVoz {
+  +texto: String
+  +timestamp: DateTime
+}
+
+class ResultadoReconhecimento {
+  +confianca: float
+  +usuarioReconhecido: Usuario
+}
+
+class ReconhecedorVoz {
+  +reconhecer(comando: ComandoVoz): ResultadoReconhecimento
+}
+
+class Camera {
+  +id: UUID
+  +local: String
+  +capturarFrame(): Frame
+}
+
+class Frame
+
+class DetectorPresenca {
+  +haPessoas(frame: Frame): boolean
+}
+
+class DetectorIntruso {
+  +identificarDesconhecido(frame: Frame): boolean
+}
+
+class Alerta {
+  +id: UUID
+  +mensagem: String
+  +nivel: NivelAlerta
+  +timestamp: DateTime
+}
+
+enum NivelAlerta {
+  INFO
+  ATENCAO
+  CRITICO
+}
+
+class ServicoNotificacao {
+  +enviar(alerta: Alerta)
+}
+
+class ControladorAcesso {
+  +solicitarAbertura(porta: Porta, comando: ComandoVoz)
+  +autorizar(usuario: Usuario, porta: Porta): boolean
+  +registrarTentativa(usuario: Usuario, porta: Porta, sucesso: boolean, motivo: String)
+}
+
+class ControladorEnergia {
+  +ajustarAmbiente(sala: Sala, haPessoas: boolean)
+}
+
+class ControladorMonitoramento {
+  +monitorarSala(sala: Sala)
+  +gerarAlertaIntruso(sala: Sala)
+}
+
+Usuario "0..*" -- "0..*" PerfilAcesso
+PerfilAcesso "1..*" -- "1..*" Permissao
+
+Sala "1" *-- "1..*" Porta
+Sala "1" *-- "0..*" Dispositivo
+Sala "1" o-- "0..*" Camera
+
+TentativaAcesso "*" --> "1" Porta
+TentativaAcesso "*" --> "0..1" Usuario
+
+ControladorAcesso ..> ReconhecedorVoz
+ControladorAcesso ..> Porta
+ControladorAcesso ..> PerfilAcesso
+ControladorAcesso ..> TentativaAcesso
+
+Camera --> Frame
+DetectorPresenca ..> Frame
+DetectorIntruso ..> Frame
+
+ControladorEnergia ..> DetectorPresenca
+ControladorEnergia ..> Dispositivo
+ControladorEnergia ..> Sala
+
+ControladorMonitoramento ..> Camera
+ControladorMonitoramento ..> DetectorIntruso
+ControladorMonitoramento ..> ServicoNotificacao
+ControladorMonitoramento ..> Alerta
+ControladorMonitoramento ..> Sala
+
+ServicoNotificacao ..> Alerta
+
+note right of ReconhecedorVoz
+RNF04: robustez a ruído/variações de voz
+RNF05: minimizar falso positivo (porta)
+end note
+
+note bottom of ServicoNotificacao
+RNF02: internet opcional (apenas alertas)
+end note
+
+note left of ControladorAcesso
+RNF01: segurança/privacidade (voz, imagens, logs)
+end note
+
+note bottom of ControladorMonitoramento
+RF05: detectar desconhecido e alertar diretora
+end note
+
+note bottom of ControladorEnergia
+RF04: economia por presença (sem sensor simples)
+end note
+
+note bottom of "Sistema de Automação — Diagrama de Classes"
+RNF03: disponibilidade (08:30–18:00)
+RNF06: manutenibilidade (suporte sob demanda)
+end note
+
+@enduml
